@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ethical Mineral Traceability | Blockchain Solution</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <style>
+        :root {
+            --primary: #1a3a5f;
+            --secondary: #2c5f8a;
+            --accent: #4bc0c0;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+            --dark: #0f1c29;
+            --light: #ecf0f1;
+        }
+        
+        body {
+            background: linear-gradient(135deg, var(--dark), var(--primary));
+            color: var(--light);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-attachment: fixed;
+            padding-top: 20px;
+            padding-bottom: 50px;
+        }
+        
+        .blockchain-card {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4);
+            padding: 25px;
+            margin-bottom: 25px;
+            transition: transform 0.3s ease;
+        }
+        
+        .blockchain-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .header-section {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(26, 58, 95, 0.7);
+            border-radius: 15px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .header-section::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(75, 192, 192, 0.1) 0%, transparent 40%),
+                radial-gradient(circle at 80% 70%, rgba(39, 174, 96, 0.1) 0%, transparent 40%);
+            z-index: -1;
+        }
+        
+        .blockchain-badge {
+            font-size: 1.1rem;
+            padding: 10px 15px;
+            border-radius: 30px;
+            margin: 5px;
+            background: rgba(75, 192, 192, 0.2);
+            transition: all 0.3s ease;
+        }
+        
+        .blockchain-badge:hover {
+            background: rgba(75, 192, 192, 0.3);
+            transform: scale(1.05);
+        }
+        
+        .supply-chain-step {
+            text-align: center;
+            padding: 20px;
+            border-radius: 12px;
+            background: rgba(43, 88, 118, 0.3);
+            margin: 10px 0;
+            border: 1px solid rgba(75, 192, 192, 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .supply-chain-step:hover {
+            background: rgba(43, 88, 118, 0.5);
+            transform: translateY(-5px);
+        }
+        
+        .chain-link {
+            position: relative;
+            height: 2px;
+            background: linear-gradient(to right, transparent, var(--accent), transparent);
+            margin: 0 20px;
+        }
+        
+        .chain-link::before, .chain-link::after {
+            content: "";
+            position: absolute;
+            width: 15px;
+            height: 15px;
+            background: var(--accent);
+            border-radius: 50%;
+            top: -6.5px;
+        }
+        
+        .chain-link::before {
+            left: 0;
+        }
+        
+        .chain-link::after {
+            right: 0;
+        }
+        
+        .block-node {
+            width: 100px;
+            height: 100px;
+            background: rgba(75, 192, 192, 0.1);
+            border: 2px solid var(--accent);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 20px auto;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+        
+        .block-node:hover {
+            background: rgba(75, 192, 192, 0.2);
+            transform: scale(1.1);
+        }
+        
+        .block-node::before {
+            content: "";
+            position: absolute;
+            width: 2px;
+            height: 20px;
+            background: var(--accent);
+            top: -20px;
+        }
+        
+        .blockchain-icon {
+            font-size: 2.5rem;
+            color: var(--accent);
+        }
+        
+        .compliance-check {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            margin: 10px 0;
+            transition: all 0.3s ease;
+        }
+        
+        .compliance-check:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateX(5px);
+        }
+        
+        .compliance-icon {
+            font-size: 1.8rem;
+            width: 50px;
+            text-align: center;
+            margin-right: 15px;
+        }
+        
+        .compliance-success {
+            color: var(--success);
+        }
+        
+        .compliance-warning {
+            color: var(--warning);
+        }
+        
+        .compliance-danger {
+            color: var(--danger);
+        }
+        
+        .cost-card {
+            text-align: center;
+            padding: 20px;
+            border-radius: 12px;
+            background: rgba(39, 174, 96, 0.15);
+            margin: 10px 0;
+            border: 1px solid rgba(39, 174, 96, 0.3);
+        }
+        
+        .blockchain-visual {
+            height: 300px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+            margin: 20px 0;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .blockchain-link {
+            stroke: var(--accent);
+            stroke-width: 2;
+        }
+        
+        .blockchain-node {
+            fill: var(--primary);
+            stroke: var(--accent);
+            stroke-width: 2;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .blockchain-node:hover {
+            fill: var(--secondary);
+            stroke: #fff;
+        }
+        
+        .blockchain-text {
+            fill: var(--light);
+            font-size: 12px;
+            text-anchor: middle;
+            pointer-events: none;
+        }
+        
+        .loading-spinner {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100%;
+        }
+        
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid rgba(75, 192, 192, 0.3);
+            border-top: 5px solid var(--accent);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .section-title {
+            position: relative;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .section-title::after {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 50px;
+            height: 3px;
+            background: var(--accent);
+            border-radius: 3px;
+        }
+        
+        .mineral-tag {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            background: rgba(243, 156, 18, 0.2);
+            margin: 5px;
+            font-size: 0.9rem;
+        }
+        
+        .tech-stack {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .tech-item {
+            text-align: center;
+            width: 100px;
+        }
+        
+        .tech-icon {
+            font-size: 2rem;
+            color: var(--accent);
+            margin-bottom: 10px;
+        }
+        
+        .timeline {
+            position: relative;
+            padding-left: 30px;
+            margin: 30px 0;
+        }
+        
+        .timeline::before {
+            content: "";
+            position: absolute;
+            left: 10px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: var(--accent);
+        }
+        
+        .timeline-item {
+            position: relative;
+            margin-bottom: 30px;
+        }
+        
+        .timeline-item::before {
+            content: "";
+            position: absolute;
+            left: -26px;
+            top: 5px;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--accent);
+            border: 3px solid var(--primary);
+        }
+        
+        .status-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+        }
+        
+        .status-verified {
+            background: rgba(39, 174, 96, 0.3);
+            color: var(--success);
+        }
+        
+        .status-pending {
+            background: rgba(243, 156, 18, 0.3);
+            color: var(--warning);
+        }
+        
+        .status-alert {
+            background: rgba(231, 76, 60, 0.3);
+            color: var(--danger);
+        }
+        
+        .block-data {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+            font-family: monospace;
+            font-size: 0.9rem;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header-section">
+            <h1 class="mb-3"><i class="fas fa-link me-3"></i>Blockchain Mineral Traceability System</h1>
+            <p class="lead">Transparent, ethical mineral tracking from extraction to end-use</p>
+            <div class="d-flex justify-content-center flex-wrap mt-4">
+                <span class="blockchain-badge"><i class="fas fa-shield-alt me-2"></i>Immutable Ledger</span>
+                <span class="blockchain-badge"><i class="fas fa-file-contract me-2"></i>Smart Contracts</span>
+                <span class="blockchain-badge"><i class="fas fa-gem me-2"></i>Ethical Sourcing</span>
+                <span class="blockchain-badge"><i class="fas fa-clipboard-check me-2"></i>ESG Compliance</span>
+            </div>
+        </div>
+        
+        <!-- Overview Section -->
+        <div class="row">
+            <div class="col-lg-6">
+                <div class="blockchain-card">
+                    <h3 class="section-title"><i class="fas fa-info-circle me-2"></i>Project Overview</h3>
+                    <p>This blockchain-based solution creates an immutable record of mineral origins, transportation, and processing to ensure ethical sourcing and regulatory compliance.</p>
+                    
+                    <div class="mt-4">
+                        <h5><i class="fas fa-bullseye me-2"></i>Key Focus Areas</h5>
+                        <ul>
+                            <li>Immutable ledger for recording ore grades, transportation, and processing</li>
+                            <li>Smart contracts to automate compliance checks</li>
+                            <li>Conflict-free mineral verification</li>
+                            <li>Integration with IMiN's Command & Control Centre</li>
+                            <li>Tamper-proof audit trails for regulatory reporting</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="mt-4">
+                        <h5><i class="fas fa-cogs me-2"></i>Technology Stack</h5>
+                        <div class="tech-stack">
+                            <div class="tech-item">
+                                <i class="fab fa-ethereum tech-icon"></i>
+                                <div>Ethereum</div>
+                            </div>
+                            <div class="tech-item">
+                                <i class="fas fa-robot tech-icon"></i>
+                                <div>Smart Contracts</div>
+                            </div>
+                            <div class="tech-item">
+                                <i class="fas fa-cloud tech-icon"></i>
+                                <div>IPFS</div>
+                            </div>
+                            <div class="tech-item">
+                                <i class="fas fa-brain tech-icon"></i>
+                                <div>AI Verification</div>
+                            </div>
+                            <div class="tech-item">
+                                <i class="fas fa-server tech-icon"></i>
+                                <div>Node.js</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-6">
+                <div class="blockchain-card">
+                    <h3 class="section-title"><i class="fas fa-project-diagram me-2"></i>Supply Chain Visualization</h3>
+                    <div id="blockchain-visual" class="blockchain-visual">
+                        <div class="loading-spinner">
+                            <div class="spinner"></div>
+                        </div>
+                    </div>
+                    <div class="text-center mt-3">
+                        <button class="btn btn-outline-light" id="refreshChain">
+                            <i class="fas fa-sync-alt me-2"></i>Refresh Blockchain
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Supply Chain Tracking -->
+        <div class="blockchain-card">
+            <h3 class="section-title"><i class="fas fa-route me-2"></i>Mineral Journey</h3>
+            <div class="row text-center">
+                <div class="col-md">
+                    <div class="supply-chain-step">
+                        <div class="block-node">
+                            <i class="fas fa-mountain blockchain-icon"></i>
+                        </div>
+                        <h5>Extraction</h5>
+                        <div class="mineral-tag">Coal Block #CIL-2023-045</div>
+                        <div class="status-badge status-verified">Verified</div>
+                        <div class="mt-2"><small>Madhya Pradesh, India</small></div>
+                        <div class="mt-2"><i class="fas fa-calendar me-2"></i>2023-10-15</div>
+                    </div>
+                </div>
+                
+                <div class="col-md-auto align-self-center">
+                    <div class="chain-link"></div>
+                </div>
+                
+                <div class="col-md">
+                    <div class="supply-chain-step">
+                        <div class="block-node">
+                            <i class="fas fa-truck blockchain-icon"></i>
+                        </div>
+                        <h5>Transportation</h5>
+                        <div class="mineral-tag">Shipment #TR-78923</div>
+                        <div class="status-badge status-verified">Verified</div>
+                        <div class="mt-2"><small>To Processing Plant</small></div>
+                        <div class="mt-2"><i class="fas fa-calendar me-2"></i>2023-10-18</div>
+                    </div>
+                </div>
+                
+                <div class="col-md-auto align-self-center">
+                    <div class="chain-link"></div>
+                </div>
+                
+                <div class="col-md">
+                    <div class="supply-chain-step">
+                        <div class="block-node">
+                            <i class="fas fa-industry blockchain-icon"></i>
+                        </div>
+                        <h5>Processing</h5>
+                        <div class="mineral-tag">Plant #PP-0456</div>
+                        <div class="status-badge status-pending">Pending</div>
+                        <div class="mt-2"><small>Quality Control Stage</small></div>
+                        <div class="mt-2"><i class="fas fa-calendar me-2"></i>2023-10-20</div>
+                    </div>
+                </div>
+                
+                <div class="col-md-auto align-self-center">
+                    <div class="chain-link"></div>
+                </div>
+                
+                <div class="col-md">
+                    <div class="supply-chain-step">
+                        <div class="block-node">
+                            <i class="fas fa-warehouse blockchain-icon"></i>
+                        </div>
+                        <h5>Storage</h5>
+                        <div class="mineral-tag">Warehouse #WH-789</div>
+                        <div class="status-badge status-alert">Alert</div>
+                        <div class="mt-2"><small>Temperature Anomaly</small></div>
+                        <div class="mt-2"><i class="fas fa-calendar me-2"></i>2023-10-22</div>
+                    </div>
+                </div>
+                
+                <div class="col-md-auto align-self-center">
+                    <div class="chain-link"></div>
+                </div>
+                
+                <div class="col-md">
+                    <div class="supply-chain-step">
+                        <div class="block-node">
+                            <i class="fas fa-shipping-fast blockchain-icon"></i>
+                        </div>
+                        <h5>Distribution</h5>
+                        <div class="mineral-tag">Order #ORD-789456</div>
+                        <div class="status-badge status-pending">Pending</div>
+                        <div class="mt-2"><small>To Manufacturing</small></div>
+                        <div class="mt-2"><i class="fas fa-calendar me-2"></i>Future</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Compliance and Audit -->
+        <div class="row">
+            <div class="col-lg-7">
+                <div class="blockchain-card">
+                    <h3 class="section-title"><i class="fas fa-clipboard-list me-2"></i>Compliance Verification</h3>
+                    
+                    <div class="compliance-check">
+                        <div class="compliance-icon compliance-success">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div>
+                            <h5>Conflict-Free Mineral Verification</h5>
+                            <p class="mb-0">Verified through international conflict mineral database</p>
+                        </div>
+                    </div>
+                    
+                    <div class="compliance-check">
+                        <div class="compliance-icon compliance-success">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div>
+                            <h5>Environmental Compliance</h5>
+                            <p class="mb-0">All extraction activities meet EPA standards</p>
+                        </div>
+                    </div>
+                    
+                    <div class="compliance-check">
+                        <div class="compliance-icon compliance-warning">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                        <div>
+                            <h5>Labor Practices Audit</h5>
+                            <p class="mb-0">Partial documentation - requires additional verification</p>
+                        </div>
+                    </div>
+                    
+                    <div class="compliance-check">
+                        <div class="compliance-icon compliance-success">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div>
+                            <h5>Carbon Footprint Analysis</h5>
+                            <p class="mb-0">Within acceptable limits for mineral category</p>
+                        </div>
+                    </div>
+                    
+                    <div class="compliance-check">
+                        <div class="compliance-icon compliance-danger">
+                            <i class="fas fa-times-circle"></i>
+                        </div>
+                        <div>
+                            <h5>Waste Management Compliance</h5>
+                            <p class="mb-0">Storage facility #WH-789 has unresolved violations</p>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4">
+                        <h5><i class="fas fa-file-contract me-2"></i>Smart Contract Triggers</h5>
+                        <div class="alert alert-warning mt-3">
+                            <i class="fas fa-exclamation-circle me-2"></i>
+                            Non-compliance detected at storage facility. Payment to vendor on hold until resolution.
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-5">
+                <div class="blockchain-card">
+                    <h3 class="section-title"><i class="fas fa-file-invoice me-2"></i>Audit Trail</h3>
+                    
+                    <div class="block-data">
+                        <div>Block #: <span class="text-success">000045</span></div>
+                        <div>Timestamp: 2023-10-15 08:45:23 UTC</div>
+                        <div>Previous Hash: 0000000000a3e8c...</div>
+                        <div>Current Hash: 0000000000d7f5a...</div>
+                        <div>Miner: CIL-Miner-Node-04</div>
+                        <div>Nonce: 18472</div>
+                        <hr>
+                        <div><strong>TRANSACTION DATA:</strong></div>
+                        <div>Mineral ID: CIL-2023-045</div>
+                        <div>Origin: Madhya Pradesh, India</div>
+                        <div>Ore Grade: 82.5%</div>
+                        <div>Extraction Method: Surface Mining</div>
+                        <div>Operator: CIL Team #7</div>
+                        <div>Equipment: Epiroc DR460i</div>
+                        <div>Environmental Impact Score: 4.2/10</div>
+                        <div>Labor Compliance: Verified</div>
+                        <hr>
+                        <div><strong>SMART CONTRACT:</strong></div>
+                        <div>Contract ID: SC-EXTRACT-045</div>
+                        <div>Status: Executed</div>
+                        <div>Conditions Met: All</div>
+                        <div>Payment Released: $45,280</div>
+                    </div>
+                    
+                    <div class="mt-4">
+                        <h5><i class="fas fa-chart-line me-2"></i>Compliance Metrics</h5>
+                        <div class="chart-container" style="height: 200px;">
+                            <canvas id="complianceChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Cost and Roadmap -->
+        <div class="row">
+            <div class="col-lg-6">
+                <div class="blockchain-card">
+                    <h3 class="section-title"><i class="fas fa-dollar-sign me-2"></i>Cost Estimation</h3>
+                    
+                    <div class="row mt-4">
+                        <div class="col-md-6 mb-3">
+                            <div class="cost-card">
+                                <h4>$120,000</h4>
+                                <p>Blockchain Development</p>
+                                <small>Smart contracts, node setup</small>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="cost-card">
+                                <h4>$85,000</h4>
+                                <p>AI/ML Integration</p>
+                                <small>Compliance verification systems</small>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="cost-card">
+                                <h4>$65,000</h4>
+                                <p>Hardware & Infrastructure</p>
+                                <small>Miners, sensors, IoT devices</small>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="cost-card">
+                                <h4>$55,000</h4>
+                                <p>Integration & Deployment</p>
+                                <small>IMiN CCC integration</small>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4">
+                        <h5>Total Project Cost: <span class="text-success">$325,000</span></h5>
+                        <div class="progress mt-3" style="height: 20px;">
+                            <div class="progress-bar" role="progressbar" style="width: 25%; background-color: #3498db;">Dev 25%</div>
+                            <div class="progress-bar" role="progressbar" style="width: 25%; background-color: #2ecc71;">AI 25%</div>
+                            <div class="progress-bar" role="progressbar" style="width: 20%; background-color: #f1c40f;">HW 20%</div>
+                            <div class="progress-bar" role="progressbar" style="width: 17%; background-color: #9b59b6;">Int 17%</div>
+                            <div class="progress-bar" role="progressbar" style="width: 13%; background-color: #e74c3c;">Misc 13%</div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4">
+                        <h5><i class="fas fa-coins me-2"></i>ROI Projection</h5>
+                        <div class="chart-container" style="height: 200px;">
+                            <canvas id="roiChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-6">
+                <div class="blockchain-card">
+                    <h3 class="section-title"><i class="fas fa-road me-2"></i>Implementation Roadmap</h3>
+                    
+                    <div class="timeline">
+                        <div class="timeline-item">
+                            <h5><i class="fas fa-layer-group me-2"></i>Phase 1: Foundation</h5>
+                            <p>Blockchain architecture design</p>
+                            <small class="text-muted">4 weeks | $45,000</small>
+                        </div>
+                        
+                        <div class="timeline-item">
+                            <h5><i class="fas fa-cogs me-2"></i>Phase 2: Core Development</h5>
+                            <p>Smart contract implementation</p>
+                            <small class="text-muted">6 weeks | $85,000</small>
+                        </div>
+                        
+                        <div class="timeline-item">
+                            <h5><i class="fas fa-robot me-2"></i>Phase 3: AI Integration</h5>
+                            <p>Compliance verification systems</p>
+                            <small class="text-muted">5 weeks | $75,000</small>
+                        </div>
+                        
+                        <div class="timeline-item">
+                            <h5><i class="fas fa-plug me-2"></i>Phase 4: System Integration</h5>
+                            <p>IMiN CCC integration</p>
+                            <small class="text-muted">4 weeks | $60,000</small>
+                        </div>
+                        
+                        <div class="timeline-item">
+                            <h5><i class="fas fa-vial me-2"></i>Phase 5: Pilot Deployment</h5>
+                            <p>Coal supply chain proof-of-concept</p>
+                            <small class="text-muted">8 weeks | $60,000</small>
+                        </div>
+                        
+                        <div class="timeline-item">
+                            <h5><i class="fas fa-rocket me-2"></i>Phase 6: Full Implementation</h5>
+                            <p>Rare-earth minerals expansion</p>
+                            <small class="text-muted">Ongoing | $60,000/year</small>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4">
+                        <h5><i class="fas fa-tasks me-2"></i>Current Status</h5>
+                        <div class="alert alert-success">
+                            <i class="fas fa-check-circle me-2"></i>
+                            Phase 1 completed on schedule. Phase 2 development at 40% completion.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Footer -->
+        <div class="text-center mt-5 p-4 border-top border-secondary">
+            <h4 class="mb-3"><i class="fas fa-link me-2"></i>Blockchain Mineral Traceability System</h4>
+            <p>Ensuring ethical sourcing and ESG compliance through transparent technology</p>
+            <div class="d-flex justify-content-center mt-3">
+                <button class="btn btn-outline-light me-2"><i class="fas fa-download me-2"></i>Technical Documentation</button>
+                <button class="btn btn-outline-light ms-2"><i class="fas fa-laptop-code me-2"></i>Request Demo</button>
+            </div>
+            <p class="mt-4"><i class="fas fa-info-circle me-2"></i>Proof-of-concept for Coal India Limited | Developed by Blockchain Solutions Team</p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize blockchain visualization
+            initBlockchainVisual();
+            
+            // Set up charts
+            initCharts();
+            
+            // Add refresh blockchain event
+            document.getElementById('refreshChain').addEventListener('click', function() {
+                const visual = document.getElementById('blockchain-visual');
+                visual.innerHTML = '<div class="loading-spinner"><div class="spinner"></div></div>';
+                
+                setTimeout(() => {
+                    initBlockchainVisual();
+                }, 1500);
+            });
+            
+            // Initialize blockchain visualization
+            function initBlockchainVisual() {
+                const width = document.getElementById('blockchain-visual').offsetWidth;
+                const height = document.getElementById('blockchain-visual').offsetHeight;
+                const svg = d3.select("#blockchain-visual")
+                    .html("")
+                    .append("svg")
+                    .attr("width", width)
+                    .attr("height", height);
+                
+                // Create blockchain nodes
+                const nodes = [
+                    { id: "Extraction", x: width * 0.1, y: height * 0.5 },
+                    { id: "Transport", x: width * 0.3, y: height * 0.3 },
+                    { id: "Processing", x: width * 0.5, y: height * 0.5 },
+                    { id: "Storage", x: width * 0.7, y: height * 0.7 },
+                    { id: "Distribution", x: width * 0.9, y: height * 0.5 }
+                ];
+                
+                // Create links between nodes
+                const links = [
+                    { source: nodes[0], target: nodes[1] },
+                    { source: nodes[1], target: nodes[2] },
+                    { source: nodes[2], target: nodes[3] },
+                    { source: nodes[3], target: nodes[4] }
+                ];
+                
+                // Draw links
+                svg.selectAll(".blockchain-link")
+                    .data(links)
+                    .enter()
+                    .append("line")
+                    .attr("class", "blockchain-link")
+                    .attr("x1", d => d.source.x)
+                    .attr("y1", d => d.source.y)
+                    .attr("x2", d => d.target.x)
+                    .attr("y2", d => d.target.y);
+                
+                // Draw nodes
+                const node = svg.selectAll(".blockchain-node")
+                    .data(nodes)
+                    .enter()
+                    .append("circle")
+                    .attr("class", "blockchain-node")
+                    .attr("cx", d => d.x)
+                    .attr("cy", d => d.y)
+                    .attr("r", 25)
+                    .on("click", function(event, d) {
+                        alert(`Blockchain node clicked: ${d.id}\nViewing transaction details...`);
+                    });
+                
+                // Add node labels
+                svg.selectAll(".blockchain-text")
+                    .data(nodes)
+                    .enter()
+                    .append("text")
+                    .attr("class", "blockchain-text")
+                    .attr("x", d => d.x)
+                    .attr("y", d => d.y + 5)
+                    .text(d => d.id);
+            }
+            
+            // Initialize charts
+            function initCharts() {
+                // Compliance Chart
+                const compCtx = document.getElementById('complianceChart').getContext('2d');
+                const compChart = new Chart(compCtx, {
+                    type: 'radar',
+                    data: {
+                        labels: ['Ethical Sourcing', 'Labor Practices', 'Environmental', 'Safety', 'Community', 'Transparency'],
+                        datasets: [{
+                            label: 'Compliance Score',
+                            data: [95, 75, 85, 90, 80, 95],
+                            backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                            borderColor: 'rgba(75, 192, 192, 1)',
+                            pointBackgroundColor: 'rgba(75, 192, 192, 1)',
+                            pointBorderColor: '#fff',
+                            pointHoverBackgroundColor: '#fff',
+                            pointHoverBorderColor: 'rgba(75, 192, 192, 1)'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            r: {
+                                angleLines: {
+                                    color: 'rgba(255, 255, 255, 0.1)'
+                                },
+                                grid: {
+                                    color: 'rgba(255, 255, 255, 0.1)'
+                                },
+                                pointLabels: {
+                                    color: '#ecf0f1'
+                                },
+                                ticks: {
+                                    backdropColor: 'transparent',
+                                    color: 'rgba(255, 255, 255, 0.5)',
+                                    stepSize: 20
+                                }
+                            }
+                        },
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        }
+                    }
+                });
+                
+                // ROI Chart
+                const roiCtx = document.getElementById('roiChart').getContext('2d');
+                const roiChart = new Chart(roiCtx, {
+                    type: 'line',
+                    data: {
+                        labels: ['Year 1', 'Year 2', 'Year 3', 'Year 4', 'Year 5'],
+                        datasets: [{
+                            label: 'Cost Savings',
+                            data: [65000, 185000, 320000, 480000, 680000],
+                            borderColor: '#2ecc71',
+                            backgroundColor: 'rgba(46, 204, 113, 0.1)',
+                            tension: 0.3,
+                            fill: true
+                        }, {
+                            label: 'Regulatory Savings',
+                            data: [45000, 115000, 210000, 340000, 520000],
+                            borderColor: '#3498db',
+                            backgroundColor: 'rgba(52, 152, 219, 0.1)',
+                            tension: 0.3,
+                            fill: true
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                labels: {
+                                    color: '#ecf0f1'
+                                }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                grid: {
+                                    color: 'rgba(255, 255, 255, 0.1)'
+                                },
+                                ticks: {
+                                    color: '#ecf0f1',
+                                    callback: function(value) {
+                                        return '$' + value.toLocaleString();
+                                    }
+                                }
+                            },
+                            x: {
+                                grid: {
+                                    color: 'rgba(255, 255, 255, 0.1)'
+                                },
+                                ticks: {
+                                    color: '#ecf0f1'
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>
